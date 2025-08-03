@@ -1,0 +1,115 @@
+{
+	"models": [
+		{
+			"id": "gpt-4",
+			"organisation": "OpenAI",
+			"model_name": "GPT-4",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "gpt-4-turbo",
+			"organisation": "OpenAI",
+			"model_name": "GPT-4 Turbo",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "gpt-3.5-turbo",
+			"organisation": "OpenAI",
+			"model_name": "GPT-3.5 Turbo",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "o1-preview",
+			"organisation": "OpenAI",
+			"model_name": "o1-preview",
+			"tool_calling": false,
+			"thinking": true
+		},
+		{
+			"id": "o1-mini",
+			"organisation": "OpenAI",
+			"model_name": "o1-mini",
+			"tool_calling": false,
+			"thinking": true
+		},
+		{
+			"id": "claude-3-opus",
+			"organisation": "Anthropic",
+			"model_name": "Claude 3 Opus",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "claude-3-sonnet",
+			"organisation": "Anthropic",
+			"model_name": "Claude 3 Sonnet",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "claude-3-haiku",
+			"organisation": "Anthropic",
+			"model_name": "Claude 3 Haiku",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "claude-3.5-sonnet",
+			"organisation": "Anthropic",
+			"model_name": "Claude 3.5 Sonnet",
+			"tool_calling": true,
+			"thinking": true
+		},
+		{
+			"id": "gemini-pro",
+			"organisation": "Google",
+			"model_name": "Gemini Pro",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "gemini-pro-1.5",
+			"organisation": "Google",
+			"model_name": "Gemini Pro 1.5",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "gemini-flash",
+			"organisation": "Google",
+			"model_name": "Gemini Flash",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "llama-3.1-405b",
+			"organisation": "Meta",
+			"model_name": "Llama 3.1 405B",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "llama-3.1-70b",
+			"organisation": "Meta",
+			"model_name": "Llama 3.1 70B",
+			"tool_calling": true,
+			"thinking": false
+		},
+		{
+			"id": "llama-3.1-8b",
+			"organisation": "Meta",
+			"model_name": "Llama 3.1 8B",
+			"tool_calling": true,
+			"thinking": false
+		}
+	],
+	"organization_icons": {
+		"OpenAI": "/logos/openai.svg",
+		"Anthropic": "/logos/anthropic.svg",
+		"Google": "/logos/gemini.svg",
+		"Meta": "/logos/meta.svg"
+	}
+}
