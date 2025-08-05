@@ -28,6 +28,15 @@ export function MessageList({ messages, isLoading = false }: MessageListProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, isLoading])
 
+  useEffect(() => {
+    // Also scroll when message content changes (for streaming)
+    const lastMessage = messages[messages.length - 1]
+    if (lastMessage && lastMessage.role === "assistant") {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.map(m => m.content).join(""), messages.length])
+
   const formatTime = (date: Date) => {
     if (!mounted) {
       return ""
@@ -39,7 +48,13 @@ export function MessageList({ messages, isLoading = false }: MessageListProps) {
     <ScrollArea className="h-full w-full">
       <div className="p-6">
         <div className="space-y-6 max-w-3xl mx-auto">
-          {messages.map((message) => (
+          {messages.filter((message) => {
+            // Hide empty assistant messages when thinking loader is shown
+            if (message.role === "assistant" && !message.content && isLoading) {
+              return false;
+            }
+            return true;
+          }).map((message) => (
             <div
               key={message.id}
               className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
@@ -61,7 +76,11 @@ export function MessageList({ messages, isLoading = false }: MessageListProps) {
             </div>
           ))}
           
-          {isLoading && <ThinkingLoader />}
+          {isLoading && (
+            !messages.length || 
+            messages[messages.length - 1]?.role !== "assistant" || 
+            !messages[messages.length - 1]?.content
+          ) && <ThinkingLoader />}
           
           {messages.length === 0 && !isLoading && (
             <div className="text-center text-muted-foreground py-12">

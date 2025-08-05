@@ -31,17 +31,43 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const completion = await openai.chat.completions.create({
+    const stream = await openai.chat.completions.create({
       model: model,
       messages: messages,
       temperature: 0.7,
       max_tokens: 4096,
-      stream: false,
+      stream: true,
     });
 
-    const assistantMessage = completion.choices[0]?.message?.content || 'No response generated';
+    const encoder = new TextEncoder();
 
-    return NextResponse.json({ message: assistantMessage });
+    const customReadable = new ReadableStream({
+      async start(controller) {
+        try {
+          for await (const chunk of stream) {
+            const content = chunk.choices[0]?.delta?.content;
+            if (content) {
+              const data = `data: ${JSON.stringify({ content })}\n\n`;
+              controller.enqueue(encoder.encode(data));
+            }
+          }
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+          controller.close();
+        } catch (error) {
+          console.error('Streaming error:', error);
+          controller.error(error);
+        }
+      },
+    });
+
+    return new Response(customReadable, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Transfer-Encoding': 'chunked',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
+    });
   } catch (error) {
     console.error('OpenRouter API error:', error);
     return NextResponse.json(

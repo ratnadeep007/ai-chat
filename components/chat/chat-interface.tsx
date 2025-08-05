@@ -99,6 +99,16 @@ export function ChatInterface() {
     setMessages(prev => [...prev, userMessage])
     setIsLoading(true)
 
+    const assistantMessageId = (Date.now() + 1).toString()
+    const assistantMessage: Message = {
+      id: assistantMessageId,
+      role: "assistant",
+      content: "",
+      timestamp: new Date(),
+    }
+
+    setMessages(prev => [...prev, assistantMessage])
+
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -115,16 +125,54 @@ export function ChatInterface() {
         throw new Error('Failed to get response')
       }
 
-      const data = await response.json()
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: data.message,
-        timestamp: new Date(),
+      if (!response.body) {
+        throw new Error('No response body')
       }
 
-      setMessages(prev => [...prev, assistantMessage])
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ""
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
+          
+          // Keep the last potentially incomplete line in the buffer
+          buffer = lines.pop() || ""
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6).trim()
+              
+              if (data === '[DONE]') {
+                setIsLoading(false)
+                break
+              }
+
+              try {
+                const parsed = JSON.parse(data)
+                if (parsed.content) {
+                  setMessages(prev => 
+                    prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: msg.content + parsed.content }
+                        : msg
+                    )
+                  )
+                }
+              } catch {
+                // Ignore JSON parse errors for incomplete chunks
+              }
+            }
+          }
+        }
+      } finally {
+        reader.releaseLock()
+      }
       
       setConversations(prev => 
         prev.map(conv => 
@@ -135,13 +183,13 @@ export function ChatInterface() {
       )
     } catch (error) {
       console.error('Error sending message:', error)
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: "Sorry, I encountered an error. Please try again.",
-        timestamp: new Date(),
-      }
-      setMessages(prev => [...prev, errorMessage])
+      setMessages(prev => 
+        prev.map(msg => 
+          msg.id === assistantMessageId 
+            ? { ...msg, content: "Sorry, I encountered an error. Please try again." }
+            : msg
+        )
+      )
     } finally {
       setIsLoading(false)
     }
