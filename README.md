@@ -1,17 +1,39 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+# WebUI Chat Interface
+
+A modern chat interface that connects to multiple AI models through OpenRouter, featuring real-time conversations with various providers like OpenAI, Anthropic, Google, and Meta.
+
+## Features
+
+- 🤖 Multiple AI model support via OpenRouter
+- 💬 Real-time chat interface
+- 🎨 Dark/light theme support
+- 📱 Responsive design
+- 🔄 Conversation management
+- 🚀 Fast performance with Next.js
+
+## Setup
+
+1. Get your OpenRouter API key from [https://openrouter.ai/keys](https://openrouter.ai/keys)
+
+2. Create a `.env.local` file in the project root:
+```bash
+cp .env.local.example .env.local
+```
+
+3. Add your OpenRouter API key to `.env.local`:
+```
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+```
+
 ## Getting Started
 
-First, run the development server:
+First, install dependencies and run the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
